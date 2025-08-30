@@ -1,0 +1,58 @@
+/*
+Global Variables:
+shared atomic integer counter = 0
+shared condition variable cv
+shared mutex mtx //proctects shared buffer
+shared mutex print_mtx // prevents interleaved output
+shared list allOutput
+
+Function formatCountingUp(i):
+    return "Counting up: " + to_string(i)
+
+Function formatCountingDown(i):
+    return "Counting down: " + to_string(i)
+
+Thread Function:
+    countUp(localOutput):
+    For i from 1 to 20:
+        Sleep for 100 milliseconds (simulate work)
+        If i == 20:
+            Set counter to 20 (with memory ordering for synchronization)
+            Add formatCountingUp(i) local Output list
+        Notify condition variable to signal counting is complete
+
+
+Thread function: countDown(localOutput):
+    axquire lock on mtx
+    
+    wait up to 5 seconds on condition varible:
+        condition: counter == 20 (with memory ordering for synchronization)
+    If timeout occurs:
+        print error: countup did not complete in time
+        exit function
+    For i from 20 down to 1:
+        Sleep for 100 milliseconds (simulate work)
+        Add formatCountingDown(i) to local Output list
+
+    Function printOutput():
+        Acquire lock on print_mtx
+        For each line in allOutput:
+            print line to console
+
+Main function:
+    If counter is not 0:
+    print error: counter should start at 0
+    
+    Create two local lists: upOutput, downOutput
+    Start thread t1 to run countUp(upOutput)
+    Start thread t2 to run countDown(downOutput)
+
+    Wait for both threads to finish and join them
+
+    Acquire lock on mtx:
+    Append upOutput to allOutput
+    Append downOutput to allOutput
+
+    call printOutput()
+
+*/
